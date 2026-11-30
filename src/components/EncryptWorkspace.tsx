@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   Bookmark,
@@ -238,6 +238,13 @@ export function EncryptWorkspace({
 
   const baseUrl = `${window.location.origin}${window.location.pathname}`;
   const bookmarkletCode = buildBookmarkletCode(baseUrl);
+  const bookmarkletRef = useRef<HTMLAnchorElement | null>(null);
+
+  useEffect(() => {
+    if (activeMode === 'bookmarklet' && bookmarkletRef.current) {
+      bookmarkletRef.current.setAttribute('href', bookmarkletCode);
+    }
+  }, [activeMode, bookmarkletCode]);
 
   const handleCopyBookmarklet = async () => {
     try {
@@ -680,7 +687,7 @@ export function EncryptWorkspace({
 
               <div className="rounded-3xl bg-surface-2/75 border border-border p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <a
-                  href={bookmarkletCode}
+                  ref={bookmarkletRef}
                   onClick={(e) => {
                     e.preventDefault();
                     onNotify('Drag to bookmarks bar or copy code', 'info');
