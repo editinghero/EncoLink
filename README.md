@@ -14,9 +14,6 @@ Website - https://encolink.pages.dev
 
 -Main Interface
 
-<img width="855" height="723" alt="image" src="https://github.com/user-attachments/assets/be754d80-abd7-4e29-ad20-9c3e60505663" />
-
-
 
 ##  Features
 

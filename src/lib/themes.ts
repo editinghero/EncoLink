@@ -2,16 +2,6 @@ import type { DarkThemeId, LightThemeId, ThemeMode, ThemePreset, ThemePresetId }
 
 export const LIGHT_THEMES: ThemePreset[] = [
   {
-    id: 'sakura',
-    name: 'Sakura',
-    subtitle: 'Soft blossom & rose petal',
-    mode: 'light',
-    primaryHex: '#c87d8a',
-    bgHex: '#f4ece1',
-    surfaceHex: '#f8f1e9',
-    accentHex: '#e6b8c0',
-  },
- {
     id: 'pastel',
     name: 'Pastel Snack Box',
     subtitle: 'Creamy mint & warm biscuit',
@@ -20,6 +10,16 @@ export const LIGHT_THEMES: ThemePreset[] = [
     bgHex: '#faf6ee',
     surfaceHex: '#f6f1e6',
     accentHex: '#c94a7c',
+  },
+  {
+    id: 'sakura',
+    name: 'Sakura',
+    subtitle: 'Soft blossom & rose petal',
+    mode: 'light',
+    primaryHex: '#c87d8a',
+    bgHex: '#f4ece1',
+    surfaceHex: '#f8f1e9',
+    accentHex: '#e6b8c0',
   },
   {
     id: 'kyoto',
@@ -88,7 +88,7 @@ export const DARK_THEMES: ThemePreset[] = [
 
 export const ALL_THEMES: ThemePreset[] = [...DARK_THEMES, ...LIGHT_THEMES];
 
-export const DEFAULT_LIGHT_THEME: LightThemeId = 'sakura';
+export const DEFAULT_LIGHT_THEME: LightThemeId = 'pastel';
 export const DEFAULT_DARK_THEME: DarkThemeId = 'noir';
 
 export function getThemePreset(id: string | null | undefined, fallbackMode: ThemeMode = 'dark'): ThemePreset {
