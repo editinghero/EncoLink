@@ -121,8 +121,19 @@ export function decryptEncryptedData(
   return null;
 }
 
+export const BOOKMARKLET_NAME = 'Save to Encolink';
+
 export function buildBookmarkletCode(baseUrl: string): string {
-  return `javascript:(function(){var u=encodeURIComponent(location.href);var t=encodeURIComponent(document.title);window.open('${baseUrl}?save='+u+'&title='+t,'_blank');})();`;
+  // Opens EncoLink in a new tab with the current page prefilled. If a popup
+  // blocker stops window.open (common on desktop), fall back to navigating
+  // the current tab so the bookmark always does something.
+  return (
+    "javascript:(function(){" +
+    "var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title)," +
+    `l='${baseUrl}?save='+u+'&title='+t;` +
+    "if(!window.open(l,'_blank')){location.href=l;}" +
+    "})();"
+  );
 }
 
 export function hashToken(value: string): string {

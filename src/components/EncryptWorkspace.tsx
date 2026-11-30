@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   AlertCircle,
   Bookmark,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  BOOKMARKLET_NAME,
   buildBookmarkletCode,
   buildEncryptedLink,
   extractUrls,
@@ -238,13 +239,17 @@ export function EncryptWorkspace({
 
   const baseUrl = `${window.location.origin}${window.location.pathname}`;
   const bookmarkletCode = buildBookmarkletCode(baseUrl);
-  const bookmarkletRef = useRef<HTMLAnchorElement | null>(null);
 
-  useEffect(() => {
-    if (activeMode === 'bookmarklet' && bookmarkletRef.current) {
-      bookmarkletRef.current.setAttribute('href', bookmarkletCode);
-    }
-  }, [activeMode, bookmarkletCode]);
+  // Callback ref: sets the javascript: href the moment the anchor mounts.
+  // (React 19 blocks javascript: URLs passed through the href prop, and a
+  // useEffect + useRef version runs before AnimatePresence mounts the panel,
+  // leaving the link without an href, which makes it undraggable.)
+  const bookmarkletRef = useCallback(
+    (node: HTMLAnchorElement | null) => {
+      if (node) node.setAttribute('href', bookmarkletCode);
+    },
+    [bookmarkletCode]
+  );
 
   const handleCopyBookmarklet = async () => {
     try {
@@ -688,15 +693,22 @@ export function EncryptWorkspace({
               <div className="rounded-3xl bg-surface-2/75 border border-border p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <a
                   ref={bookmarkletRef}
+                  draggable="true"
+                  title="Drag me to your bookmarks bar"
                   onClick={(e) => {
                     e.preventDefault();
-                    onNotify('Drag to bookmarks bar or copy code', 'info');
+                    onNotify('Drag this button to your bookmarks bar', 'info');
                   }}
-                  draggable
+                  onDragStart={(e) => {
+                    e.dataTransfer.effectAllowed = 'copyLink';
+                    e.dataTransfer.setData('text/uri-list', bookmarkletCode);
+                    e.dataTransfer.setData('text/x-moz-url', `${bookmarkletCode}\n${BOOKMARKLET_NAME}`);
+                    e.dataTransfer.setData('text/plain', bookmarkletCode);
+                  }}
                   className="w-full sm:w-auto h-11 px-6 rounded-full btn-primary-glow text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-grab active:cursor-grabbing whitespace-nowrap"
                 >
                   <Bookmark className="w-4 h-4" />
-                  <span>EncoLinkDirect</span>
+                  <span>{BOOKMARKLET_NAME}</span>
                 </a>
                 <button
                   type="button"
@@ -712,11 +724,22 @@ export function EncryptWorkspace({
                 </button>
               </div>
 
-              <ol className="space-y-2 text-sm text-muted-foreground list-decimal list-inside px-1">
-                <li>Drag EncoLinkDirect to your desktop bookmarks bar.</li>
-                <li>On mobile, copy the code and paste it as a bookmark URL.</li>
-                <li>Tap it on any page to open EncoLink with that URL filled in.</li>
-              </ol>
+              <div className="space-y-4 text-sm text-muted-foreground px-1">
+                <div>
+                  <p className="font-semibold text-foreground mb-1.5">On PC</p>
+                  <ol className="space-y-1.5 list-decimal list-inside">
+                    <li>Drag <strong>{BOOKMARKLET_NAME}</strong> to your bookmarks bar (Ctrl+Shift+B shows it).</li>
+                    <li>On any page you want to encrypt, click the bookmark. It opens EncoLink directly with that link filled in.</li>
+                  </ol>
+                </div>
+                <div>
+                  <p className="font-semibold text-foreground mb-1.5">On mobile</p>
+                  <ol className="space-y-1.5 list-decimal list-inside">
+                    <li>Tap <strong>Copy Code</strong>, then save any page as a bookmark and edit it: name it <strong>{BOOKMARKLET_NAME}</strong> and paste the code as its URL.</li>
+                    <li>On the page you want to encrypt, type <strong>{BOOKMARKLET_NAME}</strong> in the search/address bar and tap the bookmark. It opens EncoLink with that website.</li>
+                  </ol>
+                </div>
+              </div>
             </div>
           )}
         </motion.div>
