@@ -130,8 +130,8 @@ export function ThemeSheet({
           <div className="flex items-center justify-between px-1">
             <span className="text-xs font-medium text-muted-foreground">
               {tabMode === 'dark'
-                ? 'Dark Mode (Default: 1. Noir)'
-                : 'Light Mode (Default: 1. Pastel Snack Box)'}
+                ? 'Dark Mode (Default: Noir)'
+                : 'Light Mode (Default: Sakura)'}
             </span>
             <button
               type="button"
